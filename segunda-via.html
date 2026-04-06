@@ -665,7 +665,7 @@
         <p class="step2-desc">Nos informe o tipo de acesso que será realizado.</p>
 
         <div class="input-group">
-          <input type="text" placeholder="CPF/CNPJ" id="documentInput" autocomplete="off" />
+          <input type="text" placeholder="000.000.000-00" id="documentInput" autocomplete="off" inputmode="numeric" maxlength="18" />
         </div>
 
         <button class="btn-continuar" id="btnContinuarStep2" disabled onclick="goToStep3()">CONTINUAR</button>
@@ -695,7 +695,7 @@
 
         <div class="md-input no-arrow" id="dynamicInputWrapper">
           <label id="dynamicLabel" style="text-transform:uppercase;">DATA DE NASCIMENTO *</label>
-          <input type="text" id="dynamicInput" autocomplete="off" oninput="validateStep3()" />
+          <input type="text" id="dynamicInput" autocomplete="off" placeholder="00/00/0000" inputmode="numeric" maxlength="10" oninput="maskDynamic(this); validateStep3()" />
           
           <!-- Calendar Icon visível por padrão -->
           <svg id="calendarIcon" style="position:absolute; right:16px; top:50%; transform:translateY(-50%); width:17px; fill:#555;" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512">
@@ -832,7 +832,36 @@
     const docInput = document.getElementById('documentInput');
     const btnContinuarStep2 = document.getElementById('btnContinuarStep2');
     
+    // Máscara CPF/CNPJ
+    function maskCpfCnpj(v) {
+      v = v.replace(/\D/g, '').slice(0, 14);
+      if (v.length <= 11) {
+        // CPF: 000.000.000-00
+        v = v.replace(/(\d{3})(\d)/, '$1.$2');
+        v = v.replace(/(\d{3})(\d)/, '$1.$2');
+        v = v.replace(/(\d{3})(\d{1,2})$/, '$1-$2');
+      } else {
+        // CNPJ: 00.000.000/0000-00
+        v = v.replace(/^(\d{2})(\d)/, '$1.$2');
+        v = v.replace(/^(\d{2})\.(\d{3})(\d)/, '$1.$2.$3');
+        v = v.replace(/\.(\d{3})(\d)/, '.$1/$2');
+        v = v.replace(/(\d{4})(\d)/, '$1-$2');
+      }
+      return v;
+    }
+
+    // Máscara data de nascimento
+    function maskDynamic(el) {
+      const type = document.getElementById('docTypeSelect').value;
+      if (type !== 'data') return;
+      let v = el.value.replace(/\D/g, '').slice(0, 8);
+      if (v.length >= 5) v = v.replace(/(\d{2})(\d{2})(\d{1,4})/, '$1/$2/$3');
+      else if (v.length >= 3) v = v.replace(/(\d{2})(\d{1,2})/, '$1/$2');
+      el.value = v;
+    }
+
     docInput.addEventListener('input', function() {
+      this.value = maskCpfCnpj(this.value);
       if (this.value.trim().length > 0) {
         btnContinuarStep2.disabled = false;
         btnContinuarStep2.classList.add('active');
