@@ -1,0 +1,4 @@
+node_modules/
+server/
+.claude/
+package-lock.json

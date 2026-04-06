@@ -1,0 +1,1289 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>2ª Via de Pagamento – Neoenergia</title>
+  <meta name="description" content="Emita sua 2ª via de pagamento online. Selecione seu estado e continue."/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #f0f0f0;
+      color: #222;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── TOP NAVBAR ── */
+    .navbar {
+      background: #1e8c36;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 28px;
+      height: 54px;
+    }
+
+    .navbar-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #fff;
+      font-size: 17px;
+      font-weight: 700;
+      text-decoration: none;
+      letter-spacing: .2px;
+    }
+    .navbar-logo img { height: 32px; width: auto; display: block; }
+
+    .navbar-login {
+      color: #fff;
+      font-size: 14px;
+      font-weight: 500;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      transition: opacity .2s;
+    }
+    .navbar-login:hover { opacity: .8; }
+
+    /* ── SUB NAV ── */
+    .subnav {
+      background: #fff;
+      border-bottom: 2px solid #d4d4d4;
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      height: 46px;
+      gap: 2px;
+    }
+    .subnav a {
+      color: #2d6a2d;
+      font-size: 13px;
+      font-weight: 500;
+      text-decoration: none;
+      padding: 0 14px;
+      height: 46px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      border-bottom: 2px solid transparent;
+      margin-bottom: -2px;
+      transition: border-color .18s;
+      white-space: nowrap;
+    }
+    .subnav a:hover { border-bottom-color: #1e8c36; }
+    .subnav a .ch { font-size: 9px; }
+
+    /* ── MAIN ── */
+    .main {
+      flex: 1;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 44px 16px 60px;
+    }
+
+    .card {
+      position: relative;
+      background: #fff;
+      border-radius: 14px;
+      border: 1px solid #ddd;
+      padding: 38px 42px 34px;
+      width: 100%;
+      max-width: 400px;
+      box-shadow: 0 1px 8px rgba(0,0,0,.07);
+      overflow: hidden;
+    }
+    
+    /* OVERLAY LOADING */
+    .loading-overlay {
+      display: none;
+      position: absolute;
+      inset: 0;
+      background: rgba(255, 255, 255, 0.85);
+      z-index: 100;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .spinner {
+      margin-top: 30px;
+      width: 80px;
+      height: 80px;
+      border: 7px solid #1e8c36;
+      border-top-color: transparent;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    .loading-text {
+      margin-top: 15px;
+      font-size: 14px;
+      color: #555;
+      font-weight: 500;
+    }
+
+    .card h1 {
+      font-size: 24px;
+      font-weight: 700;
+      color: #1a1a1a;
+      margin-bottom: 16px;
+    }
+
+    .label {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #666;
+      margin-bottom: 8px;
+      letter-spacing: .2px;
+    }
+
+    /* ── STATE LIST ── */
+    .state-list {
+      display: flex;
+      flex-direction: column;
+      margin-bottom: 22px;
+    }
+
+    .state-item {
+      padding: 12px 10px;
+      font-size: 13.5px;
+      color: #222;
+      cursor: pointer;
+      border-left: 3px solid transparent;
+      transition: background .12s, border-color .12s;
+      border-radius: 0 4px 4px 0;
+    }
+    .state-item:hover { background: #f5f5f5; }
+    .state-item.selected {
+      border-left-color: #1e8c36;
+      background: #eef7f0;
+      font-weight: 500;
+      color: #1e8c36;
+    }
+
+    /* ── BUTTONS ── */
+    .btn-continuar {
+      width: 100%;
+      padding: 13px;
+      border-radius: 30px;
+      border: none;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      cursor: not-allowed;
+      background: #d8d8d8;
+      color: #aaa;
+      margin-bottom: 10px;
+      transition: background .2s, color .2s;
+    }
+    .btn-continuar.active {
+      background: #1e8c36;
+      color: #fff;
+      cursor: pointer;
+    }
+    .btn-continuar.active:hover { background: #166328; }
+
+    .btn-voltar {
+      width: 100%;
+      padding: 12px;
+      border-radius: 30px;
+      border: 1.5px solid #ccc;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      cursor: pointer;
+      background: #fff;
+      color: #888;
+      text-decoration: none;
+      display: block;
+      text-align: center;
+      transition: background .15s, border-color .15s;
+    }
+    .btn-voltar:hover { background: #f5f5f5; border-color: #999; }
+
+    /* ── STEP 2 & 3 STYLES ── */
+    #step2, #step3 { display: none; }
+    
+    .card h1.step2-title {
+      font-size: 24px;
+      color: #556976;
+      font-weight: 800;
+      margin-bottom: 20px;
+    }
+    
+    .step2-desc {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #444;
+      margin-bottom: 24px;
+    }
+    
+    .input-group {
+      margin-bottom: 20px;
+    }
+    .input-group input {
+      width: 100%;
+      padding: 14px 16px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      font-size: 14px;
+      color: #333;
+      outline: none;
+      transition: border-color .2s;
+    }
+    .input-group input:focus {
+      border-color: #1e8c36;
+    }
+    .input-group input::placeholder {
+      color: #1e8c36;
+      font-weight: 500;
+    }
+
+    /* STEP 3 MD INPUTS */
+    .md-input {
+      position: relative;
+      margin-bottom: 20px;
+    }
+    .md-input select, .md-input input {
+      width: 100%;
+      padding: 14px 16px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      font-size: 14px;
+      color: #333;
+      outline: none;
+      background: transparent;
+      appearance: none;
+      transition: border-color .2s;
+    }
+    .md-input select {
+      cursor: pointer;
+    }
+    .md-input select:hover { background: #fdfdfd; }
+    .md-input::after {
+      content: "▾";
+      position: absolute;
+      right: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      pointer-events: none;
+      color: #777;
+    }
+    .md-input.no-arrow::after {
+      display: none;
+    }
+    .md-input label {
+      position: absolute;
+      top: -9px;
+      left: 12px;
+      background: #fff;
+      padding: 0 4px;
+      font-size: 10.5px;
+      color: #1e8c36;
+      font-weight: 500;
+      letter-spacing: .3px;
+    }
+    .md-input input:focus, .md-input select:focus {
+      border-color: #1e8c36;
+    }
+    /* Error state */
+    .md-input.error input {
+      border-color: #d32f2f !important;
+    }
+    .md-input.error label {
+      color: #d32f2f !important;
+    }
+    .error-msg {
+      display: none;
+      color: #d32f2f;
+      font-size: 13px;
+      margin-top: -12px;
+      margin-bottom: 20px;
+      align-items: center;
+      gap: 6px;
+    }
+    .error-msg.visible {
+      display: flex;
+    }
+    
+    .privacy-text {
+      font-size: 13.5px;
+      color: #333;
+      line-height: 1.6;
+      margin-top: 30px;
+    }
+    .privacy-text a {
+      color: #007bff;
+      text-decoration: underline;
+    }
+    .privacy-text a:hover {
+      text-decoration: none;
+    }
+    
+    .recaptcha-text {
+      font-size: 12.5px;
+      color: #333;
+      line-height: 1.6;
+      margin-top: 20px;
+    }
+    .recaptcha-text a {
+      color: #007bff;
+      text-decoration: underline;
+    }
+    .recaptcha-text a:hover {
+      text-decoration: none;
+    }
+
+    /* ── FATURAS (dentro do card) ── */
+    .faturas-header {
+      background: #1e8c36;
+      padding: 16px 20px 12px;
+      margin: -38px -42px 0;
+      border-radius: 14px 14px 0 0;
+    }
+    .faturas-header h2 {
+      color: #fff;
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+    .faturas-header p {
+      color: rgba(255,255,255,.85);
+      font-size: 11px;
+      font-weight: 400;
+    }
+    .faturas-info {
+      margin: 0 -42px;
+      padding: 10px 20px;
+      background: #f8f9fa;
+      border-bottom: 1px solid #e8e8e8;
+    }
+    .faturas-info .info-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: #555;
+      margin-bottom: 2px;
+    }
+    .faturas-info .info-row strong {
+      color: #222;
+    }
+    .faturas-section-title {
+      background: #1e8c36;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 8px 20px;
+      margin: 0 -42px;
+    }
+    .fatura-card {
+      padding: 12px 0;
+      border-bottom: 1px solid #eee;
+    }
+    .fatura-card:last-child {
+      border-bottom: none;
+    }
+    .fatura-row {
+      margin-bottom: 4px;
+    }
+    .fatura-label {
+      font-size: 9px;
+      font-weight: 700;
+      color: #1e8c36;
+      text-transform: uppercase;
+      letter-spacing: .5px;
+      margin-bottom: 0;
+    }
+    .fatura-value {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #222;
+    }
+    .fatura-value.vencida {
+      color: #d32f2f;
+    }
+    .fatura-value.a-vencer {
+      color: #333;
+    }
+    .fatura-value.valor {
+      color: #d32f2f;
+      font-size: 15px;
+      font-weight: 700;
+    }
+    .fatura-buttons {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .fatura-btn {
+      width: 100%;
+      padding: 9px;
+      border-radius: 7px;
+      border: none;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      letter-spacing: .5px;
+      transition: background .15s, transform .1s;
+    }
+    .fatura-btn:hover {
+      transform: translateY(-1px);
+    }
+    .fatura-btn:active {
+      transform: translateY(0);
+    }
+    .fatura-btn.pix {
+      background: #0070cc;
+      color: #fff;
+    }
+    .fatura-btn.pix:hover {
+      background: #005fa3;
+    }
+    .fatura-btn.cartao {
+      background: #1e8c36;
+      color: #fff;
+    }
+    .fatura-btn.cartao:hover {
+      background: #166d2a;
+    }
+    .fatura-btn.codigo {
+      background: #1e8c36;
+      color: #fff;
+    }
+    .fatura-btn.codigo:hover {
+      background: #166d2a;
+    }
+
+    /* Resultado PIX/Código dentro do card */
+    .resultado-header {
+      background: #1e8c36;
+      padding: 22px 24px 16px;
+      margin: -38px -42px 0;
+      border-radius: 14px 14px 0 0;
+    }
+    .resultado-header h2 {
+      color: #fff;
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 3px;
+    }
+    .resultado-header p {
+      color: rgba(255,255,255,.85);
+      font-size: 12.5px;
+    }
+    .resultado-body {
+      padding-top: 20px;
+    }
+    .resultado-body .pix-code {
+      background: #f5f5f5;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      padding: 14px;
+      font-size: 11px;
+      word-break: break-all;
+      color: #333;
+      margin-bottom: 14px;
+      text-align: left;
+      line-height: 1.5;
+      max-height: 140px;
+      overflow-y: auto;
+    }
+    .resultado-body .copy-btn {
+      width: 100%;
+      padding: 13px;
+      border-radius: 8px;
+      border: none;
+      background: #0070cc;
+      color: #fff;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-bottom: 8px;
+      transition: background .15s;
+    }
+    .resultado-body .copy-btn:hover {
+      background: #005fa3;
+    }
+    .resultado-body .pdf-btn {
+      width: 100%;
+      padding: 13px;
+      border-radius: 8px;
+      border: none;
+      background: #1e8c36;
+      color: #fff;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-bottom: 8px;
+      text-decoration: none;
+      display: block;
+      text-align: center;
+      transition: background .15s;
+    }
+    .resultado-body .pdf-btn:hover {
+      background: #166d2a;
+    }
+
+    /* ── FOOTER ── */
+    .footer-light {
+      background: #fff;
+      border-top: 5px solid #1e8c36;
+    }
+    .width-agencia {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+    .footer-light .row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      padding: 24px 0 20px;
+      gap: 20px;
+    }
+    .footer-light .texto-footer {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #333;
+      margin-bottom: 8px;
+    }
+    .footer-light .link {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+    .footer-light .link a img {
+      width: 28px;
+      height: 28px;
+      display: block;
+      transition: opacity .2s;
+    }
+    .footer-light .link a:hover img { opacity: .7; }
+    .footer-light .texto-endereco {
+      text-align: center;
+    }
+    .footer-light .texto-endereco label {
+      font-size: 13px;
+      font-weight: 700;
+      color: #1e8c36;
+      display: block;
+      margin-bottom: 6px;
+    }
+    .footer-light .footer-copyright {
+      font-size: 11px;
+      color: #888;
+    }
+    #logo-footer { height: 32px; width: auto; display: block; }
+    #logo-conexao-digital { display: block; }
+    #logo-aneel { display: block; }
+    .links-rapidos {
+      background: #1e8c36;
+      padding: 12px 0;
+    }
+    .links-rapidos .width-agencia > div {
+      display: flex;
+      justify-content: space-evenly;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .links-rapidos .texto-footer {
+      font-size: 12px;
+      color: #fff;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      cursor: pointer;
+      transition: opacity .2s;
+    }
+    .links-rapidos .texto-footer:hover { opacity: .75; }
+    .links-rapidos .a-link { text-decoration: underline; }
+  </style>
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <a href="index.html" class="navbar-logo">
+      <img src="logobranca.png.svg" alt="Neoenergia" />
+    </a>
+    <a href="#" class="navbar-login" id="btn-login">
+      Login
+      <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="currentColor" viewBox="0 0 16 16">
+        <path fill-rule="evenodd" d="M1 8a.5.5 0 0 1 .5-.5h11.793l-3.147-3.146a.5.5 0 0 1 .708-.708l4 4a.5.5 0 0 1 0 .708l-4 4a.5.5 0 0 1-.708-.708L13.293 8.5H1.5A.5.5 0 0 1 1 8z"/>
+      </svg>
+    </a>
+  </nav>
+
+  <!-- SUB NAV -->
+  <nav class="subnav">
+    <a href="index.html">Início</a>
+    <a href="#">Para Você <span class="ch">▾</span></a>
+    <a href="#">Para a Unidade Consumidora <span class="ch">▾</span></a>
+    <a href="#">Fale Conosco <span class="ch">▾</span></a>
+    <a href="#">Neoenergia <span class="ch">▾</span></a>
+  </nav>
+
+  <!-- MAIN -->
+  <main class="main">
+    <div class="card">
+      
+      <!-- STEP 1: Seleção de Estado -->
+      <div id="step1">
+        <h1>2ª Via de Pagamento</h1>
+        <p class="label">Selecione o Estado</p>
+
+        <div class="state-list" id="stateList">
+          <div class="state-item" onclick="selectState(this)">Bahia</div>
+          <div class="state-item" onclick="selectState(this)">Mato Grosso do Sul</div>
+          <div class="state-item" onclick="selectState(this)">Pernambuco</div>
+          <div class="state-item" onclick="selectState(this)">Rio Grande do Norte</div>
+          <div class="state-item" onclick="selectState(this)">São Paulo</div>
+        </div>
+
+        <button class="btn-continuar" id="btnContinuar" disabled onclick="goToStep2()">Continuar</button>
+        <a href="index.html" class="btn-voltar">Voltar</a>
+      </div>
+
+      <!-- STEP 2: CPF/CNPJ -->
+      <div id="step2">
+        <h1 class="step2-title">2ª Via de Pagamento</h1>
+        <p class="step2-desc">Nos informe o tipo de acesso que será realizado.</p>
+
+        <div class="input-group">
+          <input type="text" placeholder="CPF/CNPJ" id="documentInput" autocomplete="off" />
+        </div>
+
+        <button class="btn-continuar" id="btnContinuarStep2" disabled onclick="goToStep3()">CONTINUAR</button>
+        <button class="btn-voltar" onclick="goToStep1()" style="margin-top:0;">VOLTAR</button>
+
+        <div class="privacy-text">
+          Ao seguir nesse atendimento, você estará de acordo com as nossas <a href="#">Políticas e Avisos de Privacidade.</a>
+        </div>
+        
+        <div class="recaptcha-text">
+          Este site é protegido por reCAPTCHA e a <a href="#">Política de Privacidade</a> e <a href="#">Termos de Serviço</a> do Google se aplicam.
+        </div>
+      </div>
+
+      <!-- STEP 3: Tipo de Acesso -->
+      <div id="step3">
+        <h1 class="step2-title">2ª Via de Pagamento</h1>
+        <p class="step2-desc">Agora nos informe a data de nascimento ou código do cliente.</p>
+
+        <div class="md-input">
+          <label>Data de nascimento ou Codigo do Cliente</label>
+          <select id="docTypeSelect" onchange="changeDocType()">
+            <option value="data">Data de Nascimento</option>
+            <option value="codigo">Código do Cliente</option>
+          </select>
+        </div>
+
+        <div class="md-input no-arrow" id="dynamicInputWrapper">
+          <label id="dynamicLabel" style="text-transform:uppercase;">DATA DE NASCIMENTO *</label>
+          <input type="text" id="dynamicInput" autocomplete="off" oninput="validateStep3()" />
+          
+          <!-- Calendar Icon visível por padrão -->
+          <svg id="calendarIcon" style="position:absolute; right:16px; top:50%; transform:translateY(-50%); width:17px; fill:#555;" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512">
+            <path d="M128 0c17.7 0 32 14.3 32 32V64H288V32c0-17.7 14.3-32 32-32s32 14.3 32 32V64h48c26.5 0 48 21.5 48 48v48H0V112C0 85.5 21.5 64 48 64H96V32c0-17.7 14.3-32 32-32zM0 192H448V464c0 26.5-21.5 48-48 48H48c-26.5 0-48-21.5-48-48V192z"/>
+          </svg>
+        </div>
+        
+        <div class="error-msg" id="errorMsg">
+           <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg> 
+           O número minimo de caracteres é 3.
+        </div>
+
+        <button class="btn-continuar" id="btnContinuarStep3" disabled onclick="submitForm()">ACESSAR 2ª VIA DE PAGAMENTO</button>
+        <button class="btn-voltar" onclick="goToStep2()" style="margin-top:0;">VOLTAR</button>
+      </div>
+
+      <!-- STEP 4: Faturas -->
+      <div id="step4" style="display:none;">
+        <div id="faturasContent">
+          <!-- Conteúdo gerado dinamicamente pelo JS -->
+        </div>
+      </div>
+
+      <!-- STEP 5: Resultado PIX/Código -->
+      <div id="step5" style="display:none;">
+        <div id="resultadoContent">
+          <!-- Conteúdo gerado dinamicamente pelo JS -->
+        </div>
+      </div>
+
+      <!-- LOADING OVERLAY -->
+      <div class="loading-overlay" id="loadingOverlay">
+        <div class="spinner"></div>
+        <div class="loading-text">Aguarde um instante...</div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="footer-light" id="footer">
+    <div class="width-agencia institucional">
+      <div class="row justify-content-center justify-content-md-between">
+
+        <!-- Nos Acompanhe -->
+        <div class="col-auto d-grid align-items-center">
+          <div class="texto-footer">Nos Acompanhe</div>
+          <div class="d-flex my-2 justify-content-between link">
+            <a target="_blank" rel="noopener" href="https://www.facebook.com/neoenergia/">
+              <img src="facebook_silver_v2.svg" alt="Facebook">
+            </a>
+            <a target="_blank" rel="noopener" href="https://youtube.com/@neoenergiaoficial">
+              <img src="youtube_silver_v2.svg" alt="Youtube">
+            </a>
+            <a target="_blank" rel="noopener" href="https://www.instagram.com/neoenergia_oficial/">
+              <img src="instagram_silver_v2.svg" alt="Instagram">
+            </a>
+            <a target="_blank" rel="noopener" href="https://x.com/neoenergiabr">
+              <img src="x-twitter_silver.svg" alt="Twitter">
+            </a>
+            <a target="_blank" rel="noopener" href="https://www.tiktok.com/@neoenergia">
+              <img src="tiktok_silver.svg" alt="TikTok">
+            </a>
+            <a target="_blank" rel="noopener" href="https://www.linkedin.com/company/neoenergia/">
+              <img src="linkedin-silver.svg" alt="Linkedin">
+            </a>
+          </div>
+        </div>
+
+        <!-- Grupo Neoenergia -->
+        <div class="col col-lg-auto texto-endereco">
+          <div class="d-flex justify-content-center mb-2">
+            <label><strong>Grupo Neoenergia</strong></label>
+          </div>
+          <div class="footer-copyright">Copyright 2026 Neoenergia - Todos os direitos reservados</div>
+        </div>
+
+        <!-- Logos -->
+        <div class="col-auto d-flex flex-column align-items-center">
+          <div class="d-flex justify-content-center">
+            <img id="logo-footer" src="logo_v2.svg" alt="logo da distribuidora">
+          </div>
+          <div class="d-flex align-items-center justify-content-center mt-3 gap-3">
+            <img id="logo-conexao-digital" src="logo-conexao-digital.svg" alt="logo do conexão digital" width="80" height="27">
+            <img id="logo-aneel" src="logo-aneel.svg" alt="logo da aneel" width="167" height="18">
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Links rápidos -->
+    <div class="links-rapidos">
+      <div class="width-agencia">
+        <div class="d-flex justify-content-evenly">
+          <a target="_blank" rel="noopener" class="texto-footer" href="https://www.neoenergia.com/atendimento-ao-cliente">Contato</a>
+          <a target="_blank" rel="noopener" class="texto-footer">Dúvidas frequentes</a>
+          <a target="_blank" rel="noopener" class="a-link texto-footer" href="https://www.neoenergia.com/politicas-e-avisos-de-privacidade">Políticas e Avisos de Privacidade</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // State Selection Logic
+    function selectState(el) {
+      document.querySelectorAll('.state-item').forEach(i => i.classList.remove('selected'));
+      el.classList.add('selected');
+      const btn = document.getElementById('btnContinuar');
+      btn.disabled = false;
+      btn.classList.add('active');
+    }
+
+    // Navigation Step 1 -> Step 2
+    function goToStep2() {
+      document.getElementById('step1').style.display = 'none';
+      document.getElementById('step3').style.display = 'none';
+      document.getElementById('step2').style.display = 'block';
+    }
+
+    // Navigation Step 2 -> Step 1
+    function goToStep1() {
+      document.getElementById('step2').style.display = 'none';
+      document.getElementById('step1').style.display = 'block';
+    }
+
+    // Navigation Step 2 -> Step 3
+    function goToStep3() {
+      document.getElementById('step2').style.display = 'none';
+      document.getElementById('step3').style.display = 'block';
+    }
+
+    // Enable Continuar button on Step 2 when input has value
+    const docInput = document.getElementById('documentInput');
+    const btnContinuarStep2 = document.getElementById('btnContinuarStep2');
+    
+    docInput.addEventListener('input', function() {
+      if (this.value.trim().length > 0) {
+        btnContinuarStep2.disabled = false;
+        btnContinuarStep2.classList.add('active');
+      } else {
+        btnContinuarStep2.disabled = true;
+        btnContinuarStep2.classList.remove('active');
+      }
+    });
+
+    // --- STEP 3 LOGIC ---
+    function changeDocType() {
+      const type = document.getElementById('docTypeSelect').value;
+      const label = document.getElementById('dynamicLabel');
+      const icon = document.getElementById('calendarIcon');
+      const input = document.getElementById('dynamicInput');
+      const wrapper = document.getElementById('dynamicInputWrapper');
+      const errorMsg = document.getElementById('errorMsg');
+
+      input.value = ''; // clears input on change
+      wrapper.classList.remove('error');
+      errorMsg.classList.remove('visible');
+      validateStep3();
+
+      if (type === 'data') {
+        label.innerText = 'DATA DE NASCIMENTO *';
+        icon.style.display = 'block';
+      } else {
+        label.innerText = 'CÓDIGO DO CLIENTE *';
+        icon.style.display = 'none';
+      }
+    }
+
+    function validateStep3() {
+      const type = document.getElementById('docTypeSelect').value;
+      const val = document.getElementById('dynamicInput').value.trim();
+      const wrapper = document.getElementById('dynamicInputWrapper');
+      const errorMsg = document.getElementById('errorMsg');
+      const btn = document.getElementById('btnContinuarStep3');
+
+      let isValid = false;
+      let hasError = false;
+
+      if (type === 'data') {
+        // Simple logic: if has text it's active. Can add masked date logic later.
+        isValid = val.length > 0; 
+      } else if (type === 'codigo') {
+        if (val.length > 0 && val.length < 3) {
+          hasError = true;
+        } else if (val.length >= 3) {
+          isValid = true;
+        }
+      }
+
+      if (hasError) {
+        wrapper.classList.add('error');
+        errorMsg.classList.add('visible');
+      } else {
+        wrapper.classList.remove('error');
+        errorMsg.classList.remove('visible');
+      }
+
+      if (isValid) {
+        btn.disabled = false;
+        btn.classList.add('active');
+      } else {
+        btn.disabled = true;
+        btn.classList.remove('active');
+      }
+    }
+
+    // ── CONFIG DO BACKEND ──
+    const API_URL = 'http://45.178.182.181';
+    let currentSessionId = null;
+
+    async function submitForm() {
+      const cpf = document.getElementById('documentInput').value.trim();
+      const dataNascimento = document.getElementById('dynamicInput').value.trim();
+
+      if (!cpf || !dataNascimento) return;
+
+      // Mostra overlay de loading
+      document.getElementById('loadingOverlay').style.display = 'flex';
+      document.querySelector('.loading-text').textContent = 'Consultando suas faturas...';
+
+      try {
+        const response = await fetch(`${API_URL}/api/consulta`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ cpf, dataNascimento })
+        });
+
+        const data = await response.json();
+        document.getElementById('loadingOverlay').style.display = 'none';
+
+        if (data.success && data.status === 'FATURAS') {
+          // Mostra modal de faturas
+          currentSessionId = data.sessionId;
+          showFaturasModal(data);
+        } else if (data.success && data.status === 'RESULTADO') {
+          showPixResult(data);
+        } else {
+          showError(data.error || 'Erro ao consultar. Tente novamente.');
+        }
+      } catch (err) {
+        console.error('Erro na consulta:', err);
+        showError('Erro de conexao. Tente novamente.');
+      }
+    }
+
+    function parseFaturaInfo(rawText, faturas) {
+      const bills = [];
+      const hoje = new Date();
+
+      for (let i = 0; i < faturas.length; i++) {
+        const f = faturas[i];
+        const title = f.title || '';
+        const desc = f.description || '';
+        const combined = title + ' ' + desc;
+
+        // Extrair valor: "R$195,05" ou "R$ 176,86"
+        const valorMatch = combined.match(/R\$\s*([\d.,]+)/i);
+        let valorStr = valorMatch ? 'R$ ' + valorMatch[1] : title;
+
+        // Extrair vencimento: "01/05/2026" ou "vencimento em 01/05/2026"
+        const vencMatch = combined.match(/(\d{2}\/\d{2}\/\d{4})/);
+        const vencimento = vencMatch ? vencMatch[1] : '';
+
+        // Calcular referência a partir do vencimento (mes anterior ao vencimento)
+        let referencia = '';
+        const meses = ['JAN','FEV','MAR','ABR','MAI','JUN','JUL','AGO','SET','OUT','NOV','DEZ'];
+        if (vencimento) {
+          const parts = vencimento.split('/');
+          const mesVenc = parseInt(parts[1]);
+          const anoVenc = parseInt(parts[2]);
+          // Referência = mês anterior ao vencimento
+          const mesRef = mesVenc <= 1 ? 12 : mesVenc - 1;
+          const anoRef = mesVenc <= 1 ? anoVenc - 1 : anoVenc;
+          referencia = meses[mesRef - 1] + '/' + anoRef;
+        }
+
+        // Verificar se está vencida
+        let vencida = false;
+        if (vencimento) {
+          const parts = vencimento.split('/');
+          const dataVenc = new Date(parseInt(parts[2]), parseInt(parts[1]) - 1, parseInt(parts[0]));
+          vencida = dataVenc < hoje;
+        }
+
+        bills.push({
+          index: i,
+          rowId: f.rowId,
+          title: title,
+          description: desc,
+          valor: valorStr,
+          referencia: referencia,
+          vencimento: vencimento,
+          vencida: vencida
+        });
+      }
+
+      return bills;
+    }
+
+    function hideAllSteps() {
+      document.getElementById('step1').style.display = 'none';
+      document.getElementById('step2').style.display = 'none';
+      document.getElementById('step3').style.display = 'none';
+      document.getElementById('step4').style.display = 'none';
+      document.getElementById('step5').style.display = 'none';
+    }
+
+    function showFaturasModal(data) {
+      const container = document.getElementById('faturasContent');
+      const cpf = document.getElementById('documentInput').value.trim();
+      const bills = parseFaturaInfo(data.rawText || '', data.faturas || []);
+
+      if (bills.length === 0 && data.faturas && data.faturas.length > 0) {
+        data.faturas.forEach((f, i) => {
+          bills.push({
+            index: i,
+            title: f.title || `Fatura ${i + 1}`,
+            description: f.description || '',
+            valor: f.title || `Fatura ${i + 1}`,
+            referencia: '',
+            vencimento: '',
+            vencida: false
+          });
+        });
+      }
+
+      let html = `
+        <div class="faturas-header">
+          <h2>2a Via de Pagamento</h2>
+          <p>Aqui voce visualiza o codigo de barras da sua fatura disponivel em aberto, de maneira rapida e facil.</p>
+        </div>
+        <div class="faturas-info">
+          <div class="info-row">
+            <span>CPF/CNPJ</span>
+            <strong>${cpf}</strong>
+          </div>
+          ${data.unidade ? `<div class="info-row"><span>Unidade</span><strong>${data.unidade}</strong></div>` : ''}
+        </div>
+        <div class="faturas-section-title">Faturas em aberto</div>
+      `;
+
+      for (const bill of bills) {
+        const statusClass = bill.vencida ? 'vencida' : 'a-vencer';
+        const statusText = bill.vencida ? 'Vencida' : 'A vencer';
+
+        html += `
+          <div class="fatura-card">
+            <div class="fatura-row">
+              <div class="fatura-label">STATUS</div>
+              <div class="fatura-value ${statusClass}">${statusText}</div>
+            </div>
+            <div class="fatura-row">
+              <div class="fatura-label">VALOR</div>
+              <div class="fatura-value valor">${bill.valor}</div>
+            </div>
+            ${bill.referencia ? `
+            <div class="fatura-row">
+              <div class="fatura-label">REFERENCIA</div>
+              <div class="fatura-value">${bill.referencia}</div>
+            </div>` : ''}
+            ${bill.vencimento ? `
+            <div class="fatura-row">
+              <div class="fatura-label">VENCIMENTO</div>
+              <div class="fatura-value ${statusClass}">${bill.vencimento}</div>
+            </div>` : ''}
+            ${bill.description && !bill.referencia ? `
+            <div class="fatura-row">
+              <div class="fatura-label">DETALHES</div>
+              <div class="fatura-value" style="font-size:13px;">${bill.description}</div>
+            </div>` : ''}
+            <div class="fatura-buttons">
+              <button class="fatura-btn pix" onclick="selecionarFatura(${bill.index}, 'pix')">PIX</button>
+              <button class="fatura-btn cartao" onclick="selecionarFatura(${bill.index}, 'cartao')">PAGAR COM CARTAO</button>
+              <button class="fatura-btn codigo" onclick="selecionarFatura(${bill.index}, 'codigo')">CODIGO</button>
+            </div>
+          </div>
+        `;
+      }
+
+      html += `
+        <div style="margin-top:16px;">
+          <button class="btn-voltar" onclick="resetForm()">VOLTAR</button>
+        </div>
+      `;
+
+      container.innerHTML = html;
+      hideAllSteps();
+      document.getElementById('step4').style.display = 'block';
+    }
+
+    async function selecionarFatura(index, tipo) {
+      if (!currentSessionId) return;
+
+      const cpf = document.getElementById('documentInput').value.trim();
+
+      // Pegar valor da fatura do card (se disponivel)
+      const cards = document.querySelectorAll('#faturasContent .fatura-card');
+      const card = cards[index];
+      let valorText = '';
+      if (card) {
+        const valorEl = card.querySelector('.fatura-value.valor');
+        if (valorEl) valorText = valorEl.textContent.trim();
+      }
+      const valorNum = parseFloat(valorText.replace(/[^\d,]/g, '').replace(',', '.')) || 0;
+
+      if (tipo === 'pix') {
+        document.getElementById('loadingOverlay').style.display = 'flex';
+        document.querySelector('.loading-text').textContent = 'Buscando dados da fatura...';
+
+        try {
+          // Passo 1: Selecionar fatura no bot para pegar o valor
+          let valor = valorNum;
+
+          if (valor <= 0) {
+            const selResp = await fetch(`${API_URL}/api/selecionar-fatura`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ sessionId: currentSessionId, faturaIndex: index })
+            });
+            const selData = await selResp.json();
+
+            if (selData.success && selData.valorFatura) {
+              valor = selData.valorFatura;
+            }
+          }
+
+          if (valor <= 0) {
+            document.getElementById('loadingOverlay').style.display = 'none';
+            showError('Nao foi possivel obter o valor da fatura.');
+            return;
+          }
+
+          // Passo 2: Gerar PIX via RisePay com o valor
+          document.querySelector('.loading-text').textContent = 'Gerando codigo PIX...';
+
+          const pixResp = await fetch(`${API_URL}/api/gerar-pix`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ amount: valor, cpf })
+          });
+
+          const pixData = await pixResp.json();
+          document.getElementById('loadingOverlay').style.display = 'none';
+
+          if (pixData.success && pixData.pixCode) {
+            showPixResult({
+              pixCode: pixData.pixCode,
+              amount: valor,
+              identifier: pixData.identifier
+            });
+          } else {
+            showError(pixData.error || 'Erro ao gerar PIX');
+          }
+        } catch (err) {
+          console.error('Erro PIX:', err);
+          document.getElementById('loadingOverlay').style.display = 'none';
+          showError('Erro de conexao ao gerar PIX.');
+        }
+      } else {
+        // Para CODIGO ou CARTAO, buscar do bot
+        document.getElementById('loadingOverlay').style.display = 'flex';
+        document.querySelector('.loading-text').textContent = 'Buscando codigo de barras...';
+
+        try {
+          const response = await fetch(`${API_URL}/api/selecionar-fatura`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ sessionId: currentSessionId, faturaIndex: index })
+          });
+
+          const data = await response.json();
+          document.getElementById('loadingOverlay').style.display = 'none';
+
+          if (data.success) {
+            showBoletoResult(data);
+          } else {
+            showError(data.error || 'Erro ao buscar fatura');
+          }
+        } catch (err) {
+          console.error('Erro ao selecionar fatura:', err);
+          document.getElementById('loadingOverlay').style.display = 'none';
+          showError('Erro de conexao. Tente novamente.');
+        }
+      }
+    }
+
+    function showPixResult(data) {
+      const container = document.getElementById('resultadoContent');
+      const valor = data.amount ? `R$ ${parseFloat(data.amount).toFixed(2).replace('.', ',')}` : '';
+
+      let html = `
+        <div class="resultado-header">
+          <h2>Pagamento via PIX</h2>
+          <p>Copie o codigo abaixo e cole no app do seu banco em "Pix copia e cola".</p>
+        </div>
+        <div class="resultado-body">
+          ${valor ? `<p style="text-align:center; font-size:13px; color:#555; margin-bottom:6px;">Valor</p>
+          <p style="text-align:center; font-size:24px; font-weight:700; color:#d32f2f; margin-bottom:16px;">${valor}</p>` : ''}
+          <div class="pix-code">${data.pixCode}</div>
+          <button class="copy-btn" onclick="copyPix(this)">COPIAR CODIGO PIX</button>
+          <button class="btn-voltar" onclick="resetForm()" style="margin-top:12px;">NOVA CONSULTA</button>
+        </div>
+      `;
+
+      container.innerHTML = html;
+      container.dataset.pixCode = data.pixCode;
+
+      hideAllSteps();
+      document.getElementById('step5').style.display = 'block';
+    }
+
+    function showBoletoResult(data) {
+      const container = document.getElementById('resultadoContent');
+
+      let html = `
+        <div class="resultado-header">
+          <h2>Dados para pagamento</h2>
+          <p>Copie o codigo ou baixe o PDF da sua fatura.</p>
+        </div>
+        <div class="resultado-body">
+      `;
+
+      if (data.fullText) {
+        html += `<div class="pix-code">${data.fullText.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</div>`;
+      }
+
+      if (data.pdf && data.pdf.url) {
+        html += `<a class="pdf-btn" href="${data.pdf.url}" target="_blank">BAIXAR PDF DA FATURA</a>`;
+      }
+
+      html += `<button class="btn-voltar" onclick="resetForm()" style="margin-top:12px;">NOVA CONSULTA</button></div>`;
+
+      container.innerHTML = html;
+      hideAllSteps();
+      document.getElementById('step5').style.display = 'block';
+    }
+
+    function copyPix(btn) {
+      const code = document.getElementById('resultadoContent').dataset.pixCode || '';
+      navigator.clipboard.writeText(code).then(() => {
+        btn.textContent = 'COPIADO!';
+        btn.style.background = '#1e8c36';
+        setTimeout(() => {
+          btn.textContent = 'COPIAR CODIGO PIX';
+          btn.style.background = '#0070cc';
+        }, 2000);
+      });
+    }
+
+    function showError(msg) {
+      const overlay = document.getElementById('loadingOverlay');
+      overlay.style.display = 'flex';
+      overlay.innerHTML = `
+        <div style="padding:30px; text-align:center; width:100%;">
+          <div style="font-size:40px; margin-bottom:12px;">!</div>
+          <h2 style="font-size:16px; color:#d32f2f; margin-bottom:12px;">${msg}</h2>
+          <button onclick="resetForm()" style="
+            width:100%; padding:13px; border-radius:30px; border:none;
+            background:#1e8c36; color:#fff; font-size:12px; font-weight:700;
+            letter-spacing:1.2px; text-transform:uppercase; cursor:pointer;
+            margin-bottom:8px;
+          ">TENTAR NOVAMENTE</button>
+          <button onclick="resetForm(); window.open('segunda-via.html','_self')" style="
+            width:100%; padding:13px; border-radius:30px; border:1.5px solid #1e8c36;
+            background:#fff; color:#1e8c36; font-size:12px; font-weight:700;
+            letter-spacing:1.2px; text-transform:uppercase; cursor:pointer;
+          ">ACESSAR 2a VIA DE PAGAMENTO</button>
+        </div>
+      `;
+    }
+
+    function resetForm() {
+      // Reset overlay
+      document.getElementById('loadingOverlay').style.display = 'none';
+      document.getElementById('loadingOverlay').innerHTML = `
+        <div class="spinner"></div>
+        <div class="loading-text">Aguarde um instante...</div>
+      `;
+      currentSessionId = null;
+      // Volta pro step 1
+      hideAllSteps();
+      document.getElementById('step1').style.display = 'block';
+      // Limpa inputs
+      document.getElementById('documentInput').value = '';
+      document.getElementById('dynamicInput').value = '';
+    }
+  </script>
+
+</body>
+</html>
